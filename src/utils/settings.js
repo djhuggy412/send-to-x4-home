@@ -22,7 +22,7 @@ const Settings = {
         STOCK_IP: '192.168.3.3',
         STOCK_PORT: 80,
         CROSSPOINT_IP: '192.168.60.221',
-        CROSSPOINT_PORT: 81
+        CROSSPOINT_PORT: 80
     },
 
     /**

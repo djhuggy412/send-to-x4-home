@@ -62,6 +62,9 @@
       <div class="section-header">
         <span class="section-icon">📱</span>
         <span class="section-title">X4 Device</span>
+        <button id="refresh-btn" class="icon-btn" title="Refresh connection" style="margin-left: auto;">
+          <span class="btn-icon">🔄</span>
+        </button>
       </div>
 
       <div id="device-loading" class="device-status loading-small">
@@ -71,7 +74,7 @@
 
       <div id="device-connected" class="device-status hidden">
         <div class="status-indicator connected"></div>
-        <span>Connected to 192.168.60.221:81</span>
+        <span>Connected to 192.168.60.221:80</span>
       </div>
 
       <div id="device-disconnected" class="device-status hidden">
@@ -131,7 +134,7 @@
 
         <div id="device-port-container" class="settings-sub-option">
           <label class="input-label" for="device-port">Device Port</label>
-          <input type="number" id="device-port" class="settings-input" placeholder="81" value="81" min="1" max="65535">
+          <input type="number" id="device-port" class="settings-input" placeholder="80" value="80" min="1" max="65535">
         </div>
       </div>
     </section>

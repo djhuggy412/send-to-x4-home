@@ -15,14 +15,14 @@ const CrossPointUpload = {
     // MKDIR_ENDPOINT: 'http://192.168.4.1/mkdir',
     // DELETE_ENDPOINT: 'http://192.168.4.1/delete',
     ip: '192.168.60.221',
-    port: 81,
+    port: 80,
 
     setIp(ip) {
         this.ip = ip || '192.168.60.221';
     },
 
     setPort(port) {
-        this.port = parseInt(port, 10) || 81;
+        this.port = parseInt(port, 10) || 80;
     },
 
     get baseUrl() { return `http://${this.ip}:${this.port}`; },

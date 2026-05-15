@@ -23,6 +23,7 @@ class PopupController {
 
         // Setup listeners
         this.ui.setupListeners({
+            onRefresh: () => this.handleRefresh(),
             onSend: () => this.handleSend(),
             onDownload: () => this.handleDownload(),
             onSettingsChange: (e) => this.handleSettingsChange(e),
@@ -170,6 +171,12 @@ class PopupController {
             await window.Settings.setDevicePort(newPort);
         }
         console.log('[Popup Controller] Port saved:', newPort);
+    }
+
+    async handleRefresh() {
+        this.ui.setRefreshButtonState('loading');
+        await this.checkDevice(false);
+        this.ui.setRefreshButtonState('idle');
     }
 
     async handleConnect() {

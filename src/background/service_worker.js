@@ -238,7 +238,7 @@ async function handleSendArticle(messageData, sender, sendResponse) {
         // Step 2: Choose uploader based on settings
         const isCrosspoint = settings.firmwareType === 'crosspoint';
         const deviceIp = settings.deviceIp || (isCrosspoint ? '192.168.60.221' : '192.168.3.3');
-        const devicePort = settings.devicePort || (isCrosspoint ? 81 : 80);
+        const devicePort = settings.devicePort || 80;
 
         const uploader = isCrosspoint ? CrossPointUpload : X4UploadTab;
         const apiName = isCrosspoint ? 'CrossPoint' : 'standard X4';

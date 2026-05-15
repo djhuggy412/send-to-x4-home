@@ -27,6 +27,7 @@ export class UIManager {
             fileCount: document.getElementById('file-count'),
             fileListItems: document.getElementById('file-list-items'),
             fileListItems: document.getElementById('file-list-items'),
+            refreshBtn: document.getElementById('refresh-btn'),
             firmwareTypeSelect: document.getElementById('firmware-type'),
             deviceIpContainer: document.getElementById('device-ip-container'),
             deviceIpInput: document.getElementById('device-ip'),
@@ -40,6 +41,7 @@ export class UIManager {
     }
 
     setupListeners(handlers) {
+        if (handlers.onRefresh) this.elements.refreshBtn.addEventListener('click', handlers.onRefresh);
         if (handlers.onSend) this.elements.sendBtn.addEventListener('click', handlers.onSend);
         if (handlers.onDownload) this.elements.downloadBtn.addEventListener('click', handlers.onDownload);
         if (handlers.onSettingsChange) this.elements.firmwareTypeSelect.addEventListener('change', handlers.onSettingsChange);
@@ -172,6 +174,21 @@ export class UIManager {
     }
 
     // --- Button States ---
+
+    setRefreshButtonState(state) {
+        const btn = this.elements.refreshBtn;
+        const iconSpan = btn.querySelector('.btn-icon');
+        switch (state) {
+            case 'loading':
+                btn.disabled = true;
+                iconSpan.innerHTML = '<div class="btn-spinner"></div>';
+                break;
+            default:
+                btn.disabled = false;
+                iconSpan.textContent = '🔄';
+                break;
+        }
+    }
 
     setConnectButtonState(state) {
         const btn = this.elements.connectBtn;

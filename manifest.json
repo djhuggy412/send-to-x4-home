@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Send to X4 (Home WiFi)",
-  "version": "1.1.1-home",
+  "version": "1.2.0",
   "author": "Xatpy (forked by Huggy)",
   "description": "Send articles to Xteink X4 over local WiFi — no hotspot required",
   "permissions": [
