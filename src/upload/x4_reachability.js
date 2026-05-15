@@ -5,8 +5,12 @@
  * Note: This runs in service worker context, so no DOM/Image available
  */
 const X4Reachability = {
-    X4_URL: 'http://192.168.3.3/',
+    X4_URL: 'http://192.168.60.221:81/',
     TIMEOUT_MS: 3000,
+
+    setUrl(ip, port) {
+        this.X4_URL = `http://${ip}:${port}/`;
+    },
 
     /**
      * Check if X4 is reachable

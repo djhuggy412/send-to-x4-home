@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Send to X4",
-  "version": "1.1.1",
-  "author": "Xatpy",
-  "description": "Send articles from any website to Xteink X4 e-ink reader as EPUB",
+  "name": "Send to X4 (Home WiFi)",
+  "version": "1.1.1-home",
+  "author": "Xatpy (forked by Huggy)",
+  "description": "Send articles to Xteink X4 over local WiFi — no hotspot required",
   "permissions": [
     "scripting",
     "activeTab",
@@ -15,6 +15,7 @@
     "http://192.168.3.3/*",
     "http://192.168.4.1/*",
     "http://192.168.1.224/*",
+    "http://192.168.60.221/*",
     "<all_urls>"
   ],
   "background": {
@@ -40,7 +41,8 @@
       "exclude_matches": [
         "http://192.168.3.3/*",
         "http://192.168.4.1/*",
-        "http://192.168.1.224/*"
+        "http://192.168.1.224/*",
+        "http://192.168.60.221/*"
       ],
       "js": [
         "src/content/readability.min.js"

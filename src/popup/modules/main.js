@@ -13,7 +13,7 @@ class PopupController {
         this.ui = new UIManager();
         this.fileManager = new FileManager();
         this.articleManager = new ArticleManager();
-        this.settings = { firmwareType: 'stock', deviceIp: '192.168.3.3', settingsPanelOpen: false };
+        this.settings = { firmwareType: 'crosspoint', deviceIp: '192.168.60.221', devicePort: 81, settingsPanelOpen: false };
         this.currentSort = 'newest'; // Default sort
     }
 
@@ -27,6 +27,7 @@ class PopupController {
             onDownload: () => this.handleDownload(),
             onSettingsChange: (e) => this.handleSettingsChange(e),
             onIpChange: (e) => this.handleIpChange(e),
+            onPortChange: (e) => this.handlePortChange(e),
             onConnect: () => this.handleConnect(),
             onSettingsToggle: () => this.handleSettingsToggle(),
             onSortChange: (e) => this.handleSortChange(e)
@@ -62,6 +63,7 @@ class PopupController {
                 const allSettings = await window.Settings.getAll();
                 this.settings.firmwareType = allSettings.firmwareType;
                 this.settings.deviceIp = allSettings.deviceIp;
+                this.settings.devicePort = allSettings.devicePort;
                 this.settings.settingsPanelOpen = allSettings.settingsPanelOpen;
 
                 this.ui.updateSettingsUI(this.settings);
@@ -109,7 +111,7 @@ class PopupController {
         const result = await this.fileManager.checkDevice(this.settings);
 
         if (result.connected) {
-            this.ui.showDeviceConnected(this.settings.deviceIp);
+            this.ui.showDeviceConnected(this.settings.deviceIp, this.settings.devicePort);
 
             // Load files
             const files = await this.fileManager.loadFolderFiles(this.settings);
@@ -134,11 +136,11 @@ class PopupController {
         if (window.Settings) {
             await window.Settings.setFirmwareType(newFirmwareType);
 
-            // Reload settings to get the stored IP for this firmware type
+            // Reload settings to get the stored IP/port for this firmware type
             const updatedSettings = await window.Settings.getAll();
             this.settings.deviceIp = updatedSettings.deviceIp;
+            this.settings.devicePort = updatedSettings.devicePort;
 
-            // Re-update UI to reflect the correct IP
             this.ui.updateSettingsUI(this.settings);
         }
 
@@ -158,11 +160,26 @@ class PopupController {
         console.log('[Popup Controller] IP saved:', newIp);
     }
 
+    async handlePortChange(event) {
+        const newPort = parseInt(event.target.value, 10);
+        if (!newPort || newPort < 1 || newPort > 65535) return;
+
+        this.settings.devicePort = newPort;
+
+        if (window.Settings) {
+            await window.Settings.setDevicePort(newPort);
+        }
+        console.log('[Popup Controller] Port saved:', newPort);
+    }
+
     async handleConnect() {
-        // Force save current input value first
-        const currentInput = this.ui.getSettingsFromUI().deviceIp;
-        if (currentInput && currentInput !== this.settings.deviceIp) {
-            await this.handleIpChange({ target: { value: currentInput } });
+        const uiSettings = this.ui.getSettingsFromUI();
+
+        if (uiSettings.deviceIp && uiSettings.deviceIp !== this.settings.deviceIp) {
+            await this.handleIpChange({ target: { value: uiSettings.deviceIp } });
+        }
+        if (uiSettings.devicePort && uiSettings.devicePort !== this.settings.devicePort) {
+            await this.handlePortChange({ target: { value: uiSettings.devicePort } });
         }
 
         await this.checkDevice(true);
@@ -224,7 +241,8 @@ class PopupController {
                 },
                 settings: {
                     firmwareType: this.settings.firmwareType,
-                    deviceIp: this.settings.deviceIp
+                    deviceIp: this.settings.deviceIp,
+                    devicePort: this.settings.devicePort
                 }
             });
 

@@ -14,17 +14,22 @@ const CrossPointUpload = {
     // LIST_ENDPOINT: 'http://192.168.4.1/api/files',
     // MKDIR_ENDPOINT: 'http://192.168.4.1/mkdir',
     // DELETE_ENDPOINT: 'http://192.168.4.1/delete',
-    // Default IP
-    ip: '192.168.4.1',
+    ip: '192.168.60.221',
+    port: 81,
 
     setIp(ip) {
-        this.ip = ip || '192.168.4.1';
+        this.ip = ip || '192.168.60.221';
     },
 
-    get uploadEndpoint() { return `http://${this.ip}/upload`; },
-    get listEndpoint() { return `http://${this.ip}/api/files`; },
-    get mkdirEndpoint() { return `http://${this.ip}/mkdir`; },
-    get deleteEndpoint() { return `http://${this.ip}/delete`; },
+    setPort(port) {
+        this.port = parseInt(port, 10) || 81;
+    },
+
+    get baseUrl() { return `http://${this.ip}:${this.port}`; },
+    get uploadEndpoint() { return `${this.baseUrl}/upload`; },
+    get listEndpoint() { return `${this.baseUrl}/api/files`; },
+    get mkdirEndpoint() { return `${this.baseUrl}/mkdir`; },
+    get deleteEndpoint() { return `${this.baseUrl}/delete`; },
     TARGET_FOLDER: 'send-to-x4',
 
     /**
@@ -203,7 +208,7 @@ const CrossPointUpload = {
             if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
                 return {
                     success: false,
-                    error: 'Cannot reach CrossPoint device. Make sure you are on CrossPoint WiFi.'
+                    error: `Cannot reach X4 at ${this.ip}:${this.port}. Make sure X4 and this computer are on the same network.`
                 };
             }
 

@@ -8,17 +8,21 @@ const Settings = {
     KEYS: {
         FIRMWARE_TYPE: 'firmwareType', // 'stock' | 'crosspoint'
         STOCK_IP: 'stockIp',
-        CROSSPOINT_IP: 'crosspointIp', // Re-using this key name is fine, but semantically it's now specific
+        CROSSPOINT_IP: 'crosspointIp',
+        STOCK_PORT: 'stockPort',
+        CROSSPOINT_PORT: 'crosspointPort',
         SETTINGS_PANEL_OPEN: 'settingsPanelOpen',
 
         // Legacy keys for migration
         LEGACY_USE_CROSSPOINT: 'useCrosspointFirmware',
-        LEGACY_CROSSPOINT_IP: 'crosspointIp' // This matches the new key, so migration is implicit for CrossPoint
+        LEGACY_CROSSPOINT_IP: 'crosspointIp'
     },
 
     DEFAULTS: {
         STOCK_IP: '192.168.3.3',
-        CROSSPOINT_IP: '192.168.4.1'
+        STOCK_PORT: 80,
+        CROSSPOINT_IP: '192.168.60.221',
+        CROSSPOINT_PORT: 81
     },
 
     /**
@@ -103,6 +107,45 @@ const Settings = {
     },
 
     /**
+     * Get Device port for the CURRENT firmware type
+     * @returns {Promise<number>}
+     */
+    async getDevicePort() {
+        try {
+            const firmwareType = await this.getFirmwareType();
+            const keys = [this.KEYS.STOCK_PORT, this.KEYS.CROSSPOINT_PORT];
+            const result = await browserAPI.storage.sync.get(keys);
+
+            if (firmwareType === 'crosspoint') {
+                return result[this.KEYS.CROSSPOINT_PORT] || this.DEFAULTS.CROSSPOINT_PORT;
+            } else {
+                return result[this.KEYS.STOCK_PORT] || this.DEFAULTS.STOCK_PORT;
+            }
+        } catch (error) {
+            console.error('[Settings] Error getting port:', error);
+            return this.DEFAULTS.STOCK_PORT;
+        }
+    },
+
+    /**
+     * Set Device port for the CURRENT firmware type
+     * @param {number} port
+     * @returns {Promise<void>}
+     */
+    async setDevicePort(port) {
+        try {
+            const firmwareType = await this.getFirmwareType();
+            const key = firmwareType === 'crosspoint' ? this.KEYS.CROSSPOINT_PORT : this.KEYS.STOCK_PORT;
+
+            await browserAPI.storage.sync.set({ [key]: parseInt(port, 10) });
+            console.log(`[Settings] Port updated for ${firmwareType}:`, port);
+        } catch (error) {
+            console.error('[Settings] Error saving port:', error);
+            throw error;
+        }
+    },
+
+    /**
      * Get whether settings panel is open
      * @returns {Promise<boolean>}
      */
@@ -136,21 +179,26 @@ const Settings = {
         try {
             const firmwareType = await this.getFirmwareType();
 
-            // Get correct IP based on type
-            let deviceIp;
-            const keys = [this.KEYS.STOCK_IP, this.KEYS.CROSSPOINT_IP];
+            const keys = [
+                this.KEYS.STOCK_IP, this.KEYS.CROSSPOINT_IP,
+                this.KEYS.STOCK_PORT, this.KEYS.CROSSPOINT_PORT
+            ];
             const result = await browserAPI.storage.sync.get(keys);
             const panelResult = await browserAPI.storage.sync.get(this.KEYS.SETTINGS_PANEL_OPEN);
 
+            let deviceIp, devicePort;
             if (firmwareType === 'crosspoint') {
                 deviceIp = result[this.KEYS.CROSSPOINT_IP] || this.DEFAULTS.CROSSPOINT_IP;
+                devicePort = result[this.KEYS.CROSSPOINT_PORT] || this.DEFAULTS.CROSSPOINT_PORT;
             } else {
                 deviceIp = result[this.KEYS.STOCK_IP] || this.DEFAULTS.STOCK_IP;
+                devicePort = result[this.KEYS.STOCK_PORT] || this.DEFAULTS.STOCK_PORT;
             }
 
             return {
                 firmwareType,
                 deviceIp,
+                devicePort,
                 settingsPanelOpen: panelResult[this.KEYS.SETTINGS_PANEL_OPEN] || false
             };
         } catch (error) {
@@ -158,6 +206,7 @@ const Settings = {
             return {
                 firmwareType: 'stock',
                 deviceIp: '192.168.3.3',
+                devicePort: 80,
                 settingsPanelOpen: false
             };
         }

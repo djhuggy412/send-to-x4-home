@@ -57,11 +57,10 @@ export class FileManager {
         try {
             const isCrosspoint = settings.firmwareType === 'crosspoint';
             const ip = settings.deviceIp;
+            const port = settings.devicePort || (isCrosspoint ? 81 : 80);
 
-            // Construct URL based on firmware type
-            const baseUrl = `http://${ip}`;
+            const baseUrl = `http://${ip}:${port}`;
 
-            // CrossPoint uses /api/files, Stock uses /list
             const listUrl = isCrosspoint
                 ? `${baseUrl}/api/files`
                 : `${baseUrl}/list`;
@@ -97,7 +96,8 @@ export class FileManager {
         try {
             const isCrosspoint = settings.firmwareType === 'crosspoint';
             const ip = settings.deviceIp;
-            const baseUrl = `http://${ip}`;
+            const port = settings.devicePort || (isCrosspoint ? 81 : 80);
+            const baseUrl = `http://${ip}:${port}`;
 
             let listUrl, epubFiles;
 
@@ -170,20 +170,18 @@ export class FileManager {
             console.log('[File Manager] Deleting file:', filename);
             const isCrosspoint = settings.firmwareType === 'crosspoint';
             const ip = settings.deviceIp;
+            const port = settings.devicePort || (isCrosspoint ? 81 : 80);
             const fullPath = `/${this.TARGET_FOLDER}/${filename}`;
 
-            // Use URLSearchParams instead of FormData for message safety
             const params = new URLSearchParams();
             params.append('path', fullPath);
 
             let url;
             if (isCrosspoint) {
-                // CrossPoint API
                 params.append('type', 'file');
-                url = `http://${ip}/delete`;
+                url = `http://${ip}:${port}/delete`;
             } else {
-                // Standard X4 API
-                url = `http://${ip}/edit`;
+                url = `http://${ip}:${port}/edit`;
                 // Standard firmware deletes via POST to /edit with delete method?
                 // Wait, original code was: method: 'DELETE', body: formData
                 // Does standard firmware accept method DELETE? The fetch options said method: 'DELETE'.

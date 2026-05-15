@@ -30,6 +30,7 @@ export class UIManager {
             firmwareTypeSelect: document.getElementById('firmware-type'),
             deviceIpContainer: document.getElementById('device-ip-container'),
             deviceIpInput: document.getElementById('device-ip'),
+            devicePortInput: document.getElementById('device-port'),
             connectBtn: document.getElementById('connect-btn'),
             settingsHeader: document.getElementById('settings-header'),
             settingsContent: document.getElementById('settings-content'),
@@ -43,6 +44,7 @@ export class UIManager {
         if (handlers.onDownload) this.elements.downloadBtn.addEventListener('click', handlers.onDownload);
         if (handlers.onSettingsChange) this.elements.firmwareTypeSelect.addEventListener('change', handlers.onSettingsChange);
         if (handlers.onIpChange) this.elements.deviceIpInput.addEventListener('change', handlers.onIpChange);
+        if (handlers.onPortChange) this.elements.devicePortInput.addEventListener('change', handlers.onPortChange);
         if (handlers.onConnect) this.elements.connectBtn.addEventListener('click', handlers.onConnect);
         if (handlers.onSettingsToggle) this.elements.settingsHeader.addEventListener('click', handlers.onSettingsToggle);
         if (handlers.onSortChange) this.elements.sortSelect.addEventListener('change', handlers.onSortChange);
@@ -90,15 +92,14 @@ export class UIManager {
 
     // --- Device UI ---
 
-    showDeviceConnected(ip) {
+    showDeviceConnected(ip, port) {
         this.elements.deviceLoading.classList.add('hidden');
         this.elements.deviceDisconnected.classList.add('hidden');
         this.elements.deviceConnected.classList.remove('hidden');
 
-        // Update the displayed IP address
         const ipDisplay = this.elements.deviceConnected.querySelector('span:last-child');
         if (ipDisplay) {
-            ipDisplay.textContent = `Connected to ${ip}`;
+            ipDisplay.textContent = port ? `Connected to ${ip}:${port}` : `Connected to ${ip}`;
         }
     }
 
@@ -152,18 +153,21 @@ export class UIManager {
     updateSettingsUI(settings) {
         this.elements.firmwareTypeSelect.value = settings.firmwareType;
         this.elements.deviceIpInput.value = settings.deviceIp;
-        // Optional: Update placeholder based on firmware type (UX improvement)
+        this.elements.devicePortInput.value = settings.devicePort;
         if (settings.firmwareType === 'crosspoint') {
-            this.elements.deviceIpInput.placeholder = '192.168.4.1';
+            this.elements.deviceIpInput.placeholder = '192.168.60.221';
+            this.elements.devicePortInput.placeholder = '81';
         } else {
             this.elements.deviceIpInput.placeholder = '192.168.3.3';
+            this.elements.devicePortInput.placeholder = '80';
         }
     }
 
     getSettingsFromUI() {
         return {
             firmwareType: this.elements.firmwareTypeSelect.value,
-            deviceIp: this.elements.deviceIpInput.value.trim()
+            deviceIp: this.elements.deviceIpInput.value.trim(),
+            devicePort: parseInt(this.elements.devicePortInput.value, 10) || 81
         };
     }
 
